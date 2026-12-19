@@ -1,0 +1,47 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:AmigaPcbExplorer" x:Class="AmigaPcbExplorer.MainWindow"
+        Title="nAmigaPCBExplorer" Width="1350" Height="850" MinWidth="900" MinHeight="600"
+        Icon="/Assets/appicon.ico">
+  <DockPanel>
+    <Border DockPanel.Dock="Bottom" Padding="10,6">
+      <TextBlock x:Name="txtStatus" Text="Choose a board to begin." TextWrapping="Wrap" />
+    </Border>
+    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="8" Margin="10">
+      <TextBox x:Name="txtSearch" Watermark="Part, net name or node" Width="260" KeyDown="Search_KeyDown" />
+      <Button Content="Search" Click="Search_Click" />
+      <Button Content="Fit" Click="Fit_Click" />
+      <Button Content="Clear highlights" Click="Clear_Click" />
+      <Button Content="&#x21BA;" Click="RotateLeft_Click" FontFamily="Inter, Segoe UI Symbol, sans-serif" ToolTip.Tip="Rotate left" />
+      <Button Content="&#x21BB;" Click="RotateRight_Click" FontFamily="Inter, Segoe UI Symbol, sans-serif" ToolTip.Tip="Rotate right" />
+      <CheckBox x:Name="chkLabels" Content="Labels" IsChecked="True" IsCheckedChanged="Options_Changed" />
+      <CheckBox x:Name="chkBoxes" Content="Part boxes" IsCheckedChanged="Options_Changed" />
+      <Button Content="Light / Dark" Click="BtnTheme_Click" />
+    </StackPanel>
+    <Grid ColumnDefinitions="300,*">
+      <DockPanel Margin="10,0,8,0">
+        <TextBlock DockPanel.Dock="Top" Text="Boards" FontSize="18" Margin="0,0,0,8" />
+        <ListBox x:Name="lstBoards" DockPanel.Dock="Top" MaxHeight="260" SelectionChanged="Boards_SelectionChanged">
+          <ListBox.ItemTemplate>
+            <DataTemplate><TextBlock Text="{Binding Name}" TextWrapping="Wrap" /></DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+        <ScrollViewer Margin="0,12,0,0" HorizontalScrollBarVisibility="Disabled">
+          <StackPanel Spacing="12">
+            <TextBlock Text="Layers" FontSize="18" />
+            <StackPanel x:Name="pnlLayers" />
+            <Separator />
+            <TextBlock Text="Selected pin" FontSize="18" />
+            <TextBlock x:Name="txtSel" Text="(none)" TextWrapping="Wrap" />
+            <Separator />
+            <TextBlock Text="Board" FontSize="18" />
+            <TextBlock x:Name="txtBoardInfo" TextWrapping="Wrap" />
+            <Separator />
+            <TextBlock FontSize="11" TextWrapping="Wrap" Text="nAmigaPCBExplorer © 2026 n13ldo · MIT. Board data: Chris (Scrat) / amigapcb.org, published by Stefan Kotte · CC BY-SA 4.0. Offline viewer. Scroll to zoom; drag empty space to pan; click a pin to highlight its net." />
+          </StackPanel>
+        </ScrollViewer>
+      </DockPanel>
+      <local:BoardCanvas x:Name="canvas" Grid.Column="1" />
+    </Grid>
+  </DockPanel>
+</Window>

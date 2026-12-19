@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <AssemblyName>nAmigaPCBExplorer</AssemblyName>
+    <RootNamespace>AmigaPcbExplorer</RootNamespace>
+    <Version>0.1.4</Version>
+    <Company>n13ldo</Company>
+    <Product>nAmigaPCBExplorer</Product>
+    <ApplicationIcon>Assets\appicon.ico</ApplicationIcon>
+    <AvaloniaNameGeneratorIsEnabled>false</AvaloniaNameGeneratorIsEnabled>
+    <EnableAvaloniaXamlCompilation>true</EnableAvaloniaXamlCompilation>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Headless" Version="11.3.24" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.3.24" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.24" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="11.3.24" />
+    <AvaloniaResource Include="Assets/**" />
+    <!-- Board data bundled into the exe; regenerate with the WPF project's
+         tools/embed-data.ps1 (single shared copy). -->
+    <EmbeddedResource Include="..\AmigaPcbExplorer\Assets\amigapcb-data.zip" Link="Assets\amigapcb-data.zip" />
+  </ItemGroup>
+</Project>
