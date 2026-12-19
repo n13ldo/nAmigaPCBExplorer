@@ -57,6 +57,12 @@ a graphical desktop (X11/XWayland) plus the system libraries Avalonia/.NET requi
 Each package includes a launcher script and, on Linux, a `.desktop` template to edit
 or install.
 
+The macOS and Linux packages attached to the GitHub releases were built and signed
+by **Martin Conley**: Developer ID signing by Viora Mobile Ltd with hardened
+runtime and a secure timestamp, and the macOS packages are **notarised by Apple**.
+The ad-hoc-signed packages produced by `scripts/build.py` remain available from
+source.
+
 Headless verification, no display required:
 
 ```
@@ -92,7 +98,8 @@ node pcb-site/make-data-js.js
   version, and the right-hand info panel is merged into the left sidebar (single panel). Both
   projects now carry the same product version. Packaging: self-contained macOS/Linux
   distributions via `scripts/build.py`, headless self-test and render checks, and a data
-  folder next to the packaged binary.
+  folder next to the packaged binary. The released macOS and Linux packages were built
+  and signed by Martin Conley; the macOS packages are notarised by Apple.
 - **0.1.3** — Render performance: board artwork is rasterised once per view state and blitted
   while panning; labels, highlight traces and brushes are cached instead of rebuilt per frame;
   wheel zoom blits a scaled copy and sharpens when it settles.
