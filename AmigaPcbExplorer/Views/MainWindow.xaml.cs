@@ -115,7 +115,7 @@ public partial class MainWindow : Window
     async void Window_Loaded(object sender, RoutedEventArgs e)
     {
         var dir = DataDirs.Resolve(null);
-        if (dir == null)
+        if (dir == null && !EmbeddedData.Available)
         {
             var dlg = new Microsoft.Win32.OpenFolderDialog
             {
@@ -133,6 +133,7 @@ public partial class MainWindow : Window
             }
         }
 
+        // dir == null means the data embedded in the exe is used.
         await Vm.InitializeAsync(dir);
     }
 }

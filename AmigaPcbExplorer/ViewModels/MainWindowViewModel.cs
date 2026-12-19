@@ -130,7 +130,7 @@ public class MainWindowViewModel : ObservableObject
                 .OrderBy(b => b.Group, StringComparer.OrdinalIgnoreCase)
                 .ThenBy(b => b.Name, StringComparer.OrdinalIgnoreCase))
                 Boards.Add(b);
-            StatusText = $"{boards.Count} boards from {dataDir} — local only, no network.";
+            StatusText = $"{boards.Count} boards from {(dataDir ?? "embedded data")} — local only, no network.";
         }
         catch (Exception ex)
         {
@@ -140,7 +140,7 @@ public class MainWindowViewModel : ObservableObject
 
     async Task LoadBoardAsync(BoardSummary summary)
     {
-        if (summary == null || _dataDir == null) return;
+        if (summary == null) return;
 
         StatusText = $"Loading {summary.Name}…";
         try
@@ -180,7 +180,7 @@ public class MainWindowViewModel : ObservableObject
                 $"Pins on copper: {board.OnPadPercent:F1}%\n\n" +
                 "Board data: Chris (Scrat), Amiga PCB Explorer — CC BY-SA 4.0.";
 
-            StatusText = $"Loaded {board.Name} from {dir} — offline.";
+            StatusText = $"Loaded {board.Name} from {(dir ?? "embedded data")} — offline.";
             BoardLoaded?.Invoke();
         }
         catch (Exception ex)

@@ -13,15 +13,38 @@ public static class BoardLoader
         NumberHandling = JsonNumberHandling.AllowReadingFromString
     };
 
-    static T Read<T>(string path)
+    // Filesystem data dir when one was resolved; null means read the data
+    // embedded in the exe instead.
+    static string _root;
+
+    static void SetRoot(string dataDir) => _root = dataDir;
+
+    static bool Exists(string rel)
     {
-        using var fs = File.OpenRead(path);
+        if (_root != null && File.Exists(Path.Combine(_root, rel))) return true;
+        return EmbeddedData.Has(rel);
+    }
+
+    static Stream Open(string rel)
+    {
+        if (_root != null)
+        {
+            var p = Path.Combine(_root, rel);
+            if (File.Exists(p)) return File.OpenRead(p);
+        }
+        return EmbeddedData.Open(rel);
+    }
+
+    static T Read<T>(string rel)
+    {
+        using var fs = Open(rel);
         return JsonSerializer.Deserialize<T>(fs, Opts);
     }
 
     public static List<BoardSummary> LoadIndex(string dataDir)
     {
-        var resp = Read<ApiResponse<IndexData>>(Path.Combine(dataDir, "index.json"));
+        SetRoot(dataDir);
+        var resp = Read<ApiResponse<IndexData>>("index.json");
         if (resp?.Data?.Boards == null)
             throw new IOException("index.json has no boards");
         return resp.Data.Boards;
@@ -64,10 +87,11 @@ public static class BoardLoader
 
     public static Board Load(string dataDir, BoardSummary s)
     {
-        var dir = Path.Combine(dataDir, "boards", s.Id);
-        var info = Read<ApiResponse<PcbInfoData>>(Path.Combine(dir, "pcb-info.json"))?.Data
+        SetRoot(dataDir);
+        var dir = "boards/" + s.Id;
+        var info = Read<ApiResponse<PcbInfoData>>(dir + "/pcb-info.json")?.Data
                    ?? throw new IOException("pcb-info.json missing or invalid");
-        var partsResp = Read<ApiResponse<PartsData>>(Path.Combine(dir, "parts.json"))?.Data;
+        var partsResp = Read<ApiResponse<PartsData>>(dir + "/parts.json")?.Data;
 
         int dpi = info.Dpi > 0 ? info.Dpi : 200;
         double mmPerPx = 25.4 / dpi;
@@ -90,8 +114,8 @@ public static class BoardLoader
 
         foreach (var decl in info.Layers ?? new List<LayerDecl>())
         {
-            var file = Path.Combine(dir, "layers", decl.Name + ".json");
-            if (!File.Exists(file)) continue;
+            var file = dir + "/layers/" + decl.Name + ".json";
+            if (!Exists(file)) continue;
 
             var ld = Read<ApiResponse<LayerWrapper>>(file)?.Data?.Layer;
             if (ld == null) continue;

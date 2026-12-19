@@ -23,6 +23,8 @@
     <!-- WPF XAML lives in the Views folder; the SDK auto-includes the pages
          but not the application definition outside the project root. -->
     <ApplicationDefinition Include="Views\App.xaml" />
+    <!-- Board data bundled into the exe; regenerate with tools/embed-data.ps1. -->
+    <EmbeddedResource Include="Assets\amigapcb-data.zip" />
   </ItemGroup>
 
 </Project>
