@@ -7,7 +7,7 @@ using AmigaPcbExplorer.ViewModels;
 // Thin code-behind: window chrome (borderless title bar, min/max/close,
 // maximise clamping) plus the glue that connects the view model's events to
 // the canvas. All application logic lives in MainWindowViewModel.
-namespace AmigaPcbExplorer;
+namespace AmigaPcbExplorer.Views;
 
 public partial class MainWindow : Window
 {

@@ -1,6 +1,6 @@
 using System.Windows;
 
-namespace AmigaPcbExplorer;
+namespace AmigaPcbExplorer.Views;
 
 public partial class WelcomeWindow : Window
 {

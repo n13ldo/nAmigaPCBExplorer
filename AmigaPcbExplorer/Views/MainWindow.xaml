@@ -1,11 +1,11 @@
-<Window x:Class="AmigaPcbExplorer.MainWindow"
+<Window x:Class="AmigaPcbExplorer.Views.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:AmigaPcbExplorer"
         xmlns:vm="clr-namespace:AmigaPcbExplorer.ViewModels"
         xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
         Title="Amiga PCB Explorer — WPF" Height="780" Width="1320"
-        Icon="Assets/appicon.png"
+        Icon="/Assets/appicon.png"
         Background="{DynamicResource AppBg}" Foreground="{DynamicResource Text}"
         FontFamily="Segoe UI" FontSize="12"
         WindowStyle="None" ResizeMode="CanResize"
@@ -30,7 +30,7 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
-                    <Image Source="Assets/appicon.png" Width="18" Height="18"
+                    <Image Source="/Assets/appicon.png" Width="18" Height="18"
                             VerticalAlignment="Center" Margin="0,0,8,0"/>
                     <TextBlock Text="Amiga PCB Explorer" FontWeight="SemiBold"
                                 Foreground="{DynamicResource TitleText}"/>

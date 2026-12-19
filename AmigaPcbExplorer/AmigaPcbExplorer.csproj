@@ -9,7 +9,7 @@
     <AssemblyName>nAmigaPCBExplorer</AssemblyName>
     <RootNamespace>AmigaPcbExplorer</RootNamespace>
     <ApplicationIcon>Assets\appicon.ico</ApplicationIcon>
-    <Version>0.1.0</Version>
+    <Version>0.1.1</Version>
     <Company>n13ldo</Company>
     <Product>nAmigaPCBExplorer</Product>
     <Description>Native C# WPF reimplementation of the retired Amiga PCB Explorer (amigapcb.org). Offline board viewer for the amigapcb-data dataset. Board data CC BY-SA 4.0.</Description>
@@ -20,6 +20,9 @@
 
   <ItemGroup>
     <Resource Include="Assets\appicon.png" />
+    <!-- WPF XAML lives in the Views folder; the SDK auto-includes the pages
+         but not the application definition outside the project root. -->
+    <ApplicationDefinition Include="Views\App.xaml" />
   </ItemGroup>
 
 </Project>

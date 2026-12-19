@@ -40,6 +40,13 @@ and are not committed):
 node pcb-site/make-data-js.js
 ```
 
+## Changes
+
+- **0.1.1** — Added canvas rotation (rotate-left / rotate-right buttons in the WPF app and the
+  browser viewer); MVVM code layout (view-model driven windows, `Views/` folder for WPF XAML,
+  persisted label/box options).
+- **0.1.0** — Initial release: WPF board viewer, localhost browser viewer, single-file publish.
+
 ## Attribution
 
 - Original site and board data: **Amiga PCB Explorer** by Chris "Scrat", amigapcb.org (retired).
