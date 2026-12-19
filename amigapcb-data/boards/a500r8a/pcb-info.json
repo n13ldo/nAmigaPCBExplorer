@@ -1,0 +1,57 @@
+{
+  "code": "OK",
+  "message": "",
+  "data": {
+    "pcb_width": "15.4025",
+    "pcb_height": 10.8525,
+    "pcb_top": "0.5",
+    "pcb_left": "1.0",
+    "board_height": "11.3525",
+    "dpi": 200,
+    "zoom": 1,
+    "id": "a500r8a",
+    "name": {
+      "id": "a500r8a",
+      "name": "A500 Rev 8A",
+      "experimental": "0",
+      "group": "a500",
+      "info": "Last known production revision, stripped-down A500+ board.",
+      "has_layout": "1",
+      "has_netlist": "1",
+      "has_parts": "1",
+      "has_schematic": "0"
+    },
+    "schematic_url": null,
+    "layers": [
+      {
+        "layer": "TOP",
+        "id": "1",
+        "orientation": "top"
+      },
+      {
+        "layer": "SMT",
+        "id": "2",
+        "orientation": "top"
+      },
+      {
+        "layer": "SST",
+        "id": "3",
+        "orientation": "top"
+      },
+      {
+        "layer": "BOT",
+        "id": "4",
+        "orientation": "bot"
+      },
+      {
+        "layer": "SMB",
+        "id": "5",
+        "orientation": "bot"
+      },
+      {
+        "layer": "DRL",
+        "id": 0
+      }
+    ]
+  }
+}

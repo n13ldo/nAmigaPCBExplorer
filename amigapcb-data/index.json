@@ -1,0 +1,118 @@
+{
+  "code": "OK",
+  "message": "",
+  "data": {
+    "boards": [
+      {
+        "id": "a500r8a",
+        "name": "A500 Rev 8A",
+        "experimental": "0",
+        "group": "a500",
+        "info": "Last known production revision, stripped-down A500+ board.",
+        "has_layout": "1",
+        "has_netlist": "1",
+        "has_parts": "1",
+        "has_schematic": "0"
+      },
+      {
+        "id": "a1200r2b",
+        "name": "A1200 Rev 2B",
+        "experimental": "0",
+        "group": "a1200",
+        "info": "Late production revision, uses 512k x 8 DRAM chips and Budgie Rev.A. Mouse port on separate panel.",
+        "has_layout": "1",
+        "has_netlist": "1",
+        "has_parts": "1",
+        "has_schematic": "0"
+      },
+      {
+        "id": "a4kr2",
+        "name": "A4000D Rev 2",
+        "experimental": "0",
+        "group": "a4000",
+        "info": "Early production revision, NiCd battery. ",
+        "has_layout": "1",
+        "has_netlist": "1",
+        "has_parts": "1",
+        "has_schematic": "0"
+      },
+      {
+        "id": "a4k",
+        "name": "A4000D Rev B",
+        "experimental": "0",
+        "group": "a4000",
+        "info": "Most common board revision with NiCd battery.",
+        "has_layout": "1",
+        "has_netlist": "1",
+        "has_parts": "1",
+        "has_schematic": "0"
+      },
+      {
+        "id": "cd32r4",
+        "name": "CD32 Rev 4.1 (beta)",
+        "experimental": "0",
+        "group": "cd32",
+        "info": "Late production revision also known as \"French version\". Expansion port pads are not clickable at the moment.",
+        "has_layout": "1",
+        "has_netlist": "1",
+        "has_parts": "1",
+        "has_schematic": "0"
+      },
+      {
+        "id": "a2386",
+        "name": "A2386sx Rev 1.0 (beta)",
+        "experimental": "0",
+        "group": "exp",
+        "info": "A2386SX bridge board",
+        "has_layout": "1",
+        "has_netlist": "1",
+        "has_parts": "1",
+        "has_schematic": "0"
+      },
+      {
+        "id": "a1200r1d1",
+        "name": "A1200 Rev 1D.1 (beta)",
+        "experimental": "0",
+        "group": "a1200",
+        "info": "Common production revision, has half-length clockport header. Mouse port connected via ribbon cable.",
+        "has_layout": "1",
+        "has_netlist": "1",
+        "has_parts": "1",
+        "has_schematic": "0"
+      },
+      {
+        "id": "a600r2a",
+        "name": "A600 Rev 2A (beta)",
+        "experimental": "0",
+        "group": "a600",
+        "info": "Rev 2 pre-production board, Gayle -02. ATTENTION: Board layout has several issues, use with caution!",
+        "has_layout": "1",
+        "has_netlist": "1",
+        "has_parts": "1",
+        "has_schematic": "0"
+      },
+      {
+        "id": "cd32r3",
+        "name": "CD32 Rev 3 (beta)",
+        "experimental": "0",
+        "group": "cd32",
+        "info": "First production revision",
+        "has_layout": "1",
+        "has_netlist": "1",
+        "has_parts": "1",
+        "has_schematic": "0"
+      },
+      {
+        "id": "a4ktr4",
+        "name": "A4000T Rev.4 (Beta)",
+        "experimental": "0",
+        "group": "a4000t",
+        "info": "Last production revision. Board has minor issues with current code base which will be fixed with the next update. Possible performance issues on low-spec clients due to PCB complexity.",
+        "has_layout": "1",
+        "has_netlist": "1",
+        "has_parts": "1",
+        "has_schematic": "0"
+      }
+    ]
+  }
+}

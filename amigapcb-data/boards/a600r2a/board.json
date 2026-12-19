@@ -1,0 +1,11 @@
+{
+  "id": "a600r2a",
+  "name": "A600 Rev 2A (beta)",
+  "experimental": "0",
+  "group": "a600",
+  "info": "Rev 2 pre-production board, Gayle -02. ATTENTION: Board layout has several issues, use with caution!",
+  "has_layout": "1",
+  "has_netlist": "1",
+  "has_parts": "1",
+  "has_schematic": "0"
+}

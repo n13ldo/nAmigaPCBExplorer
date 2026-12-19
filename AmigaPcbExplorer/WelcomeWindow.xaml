@@ -1,0 +1,34 @@
+<Window x:Class="AmigaPcbExplorer.WelcomeWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Welcome — Amiga PCB Explorer" Width="560" SizeToContent="Height"
+        Icon="Assets/appicon.png"
+        WindowStyle="None" ResizeMode="NoResize"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource PanelBg}" Foreground="{DynamicResource Text}"
+        FontFamily="Segoe UI" FontSize="12">
+    <DockPanel>
+        <Border DockPanel.Dock="Top" Height="34" Background="{DynamicResource TitleBg}">
+            <TextBlock Text="Amiga PCB Explorer — first run" FontWeight="SemiBold"
+                       Foreground="{DynamicResource TitleText}" VerticalAlignment="Center"
+                       Margin="12,0,0,0"/>
+        </Border>
+
+        <StackPanel Margin="18,16,18,16">
+            <TextBlock Text="Thank you for trying this rebuild of the retired Amiga PCB Explorer."
+                       TextWrapping="Wrap" Margin="0,0,0,10"/>
+            <TextBlock TextWrapping="Wrap" LineHeight="18">
+                <Run Text="Original site, board artwork and data: "/><Bold><Run Text="Chris (Scrat)"/></Bold><Run Text=" — Amiga PCB Explorer, amigapcb.org (retired)."/><LineBreak/>
+                <Run Text="Data fork used offline by this app: "/><Bold><Run Text="n13ldo/amigapcb-data"/></Bold><Run Text=" — github.com/n13ldo/amigapcb-data"/><LineBreak/>
+                <Run Text="Viewer fork: "/><Bold><Run Text="n13ldo/amiga-board-view"/></Bold><Run Text=" — github.com/n13ldo/amiga-board-view"/><LineBreak/>
+                <Run Text="License: "/><Bold><Run Text="CC BY-SA 4.0"/></Bold><Run Text=" — attribution to Chris (Scrat) and the amigapcb.org data set is required and honoured wherever board data is shown."/><LineBreak/>
+                <Run Text="This rebuild: "/><Bold><Run Text="n13ldo/nAmigaPCBExplorer"/></Bold><Run Text=" — code MIT (see LICENSE); board data CC BY-SA 4.0 (see amigapcb-data/LICENSE)."/>
+            </TextBlock>
+            <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource DimText}"
+                       Margin="0,10,0,0"
+                       Text="Everything loads from the local amigapcb-data folder — no network access at runtime. This notice appears only on the first run on each PC."/>
+            <Button Width="96" Height="30" FontSize="12" Content="Continue"
+                    HorizontalAlignment="Right" Margin="0,16,0,0" Click="Ok_Click"/>
+        </StackPanel>
+    </DockPanel>
+</Window>

@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <AssemblyName>nAmigaPCBExplorer</AssemblyName>
+    <RootNamespace>AmigaPcbExplorer</RootNamespace>
+    <ApplicationIcon>Assets\appicon.ico</ApplicationIcon>
+    <Version>0.1.0</Version>
+    <Company>n13ldo</Company>
+    <Product>nAmigaPCBExplorer</Product>
+    <Description>Native C# WPF reimplementation of the retired Amiga PCB Explorer (amigapcb.org). Offline board viewer for the amigapcb-data dataset. Board data CC BY-SA 4.0.</Description>
+    <Copyright>Copyright (c) 2026 n13ldo. Board data (c) Chris "Scrat" / amigapcb.org, CC BY-SA 4.0.</Copyright>
+  </PropertyGroup>
+
+  <!-- Fully offline: no PackageReference, no network calls at runtime. -->
+
+  <ItemGroup>
+    <Resource Include="Assets\appicon.png" />
+  </ItemGroup>
+
+</Project>

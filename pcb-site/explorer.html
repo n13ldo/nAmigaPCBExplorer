@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Amiga PCB Explorer — board view</title>
+<link rel="stylesheet" href="pcb.css">
+</head>
+<body>
+<div class="titlebar">
+  <span id="title">Amiga PCB Explorer</span>
+  <span class="sub">local re-implementation of amigapcb.org · offline</span>
+</div>
+<div class="explorer">
+  <div class="side">
+    <h3>Boards</h3>
+    <select id="boardPick" style="width:100%"></select>
+    <h3>Layers</h3>
+    <div id="layerList"></div>
+    <h3>Find a part</h3>
+    <input type="text" id="search" placeholder="e.g. U8 — press Enter">
+    <div>
+      <button id="fitBtn">Fit board</button>
+      <button id="labelBtn">Labels: on</button>
+      <button id="clearBtn">Clear highlights</button>
+    </div>
+    <h3>Help</h3>
+    <div class="small">
+      Wheel zooms at the cursor, drag pans.<br>
+      Click a pin to highlight every trace on its net in a
+      contrasting colour; click again to remove it, or use Clear
+      highlights.<br>
+      Click a part label to select the part.
+    </div>
+    <h3>About</h3>
+    <div class="small" id="aboutBox"></div>
+  </div>
+  <div class="canvasbox">
+    <canvas id="cv"></canvas>
+    <div class="statusbar" id="status">loading…</div>
+  </div>
+</div>
+<footer>
+  Board data: Chris (Scrat), Amiga PCB Explorer, CC BY-SA 4.0 — served locally from the
+  amigapcb-data clone. Viewer logic follows the Amiga Board View converters. No network
+  beyond localhost.
+</footer>
+<script src="loader.js"></script>
+<script src="explorer.js"></script>
+</body>
+</html>

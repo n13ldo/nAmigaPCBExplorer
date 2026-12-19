@@ -1,0 +1,11 @@
+{
+  "id": "a500r8a",
+  "name": "A500 Rev 8A",
+  "experimental": "0",
+  "group": "a500",
+  "info": "Last known production revision, stripped-down A500+ board.",
+  "has_layout": "1",
+  "has_netlist": "1",
+  "has_parts": "1",
+  "has_schematic": "0"
+}

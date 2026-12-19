@@ -1,0 +1,4 @@
+bin/
+obj/
+pcb-site/data/
+*.user

@@ -1,0 +1,11 @@
+{
+  "id": "a1200r2b",
+  "name": "A1200 Rev 2B",
+  "experimental": "0",
+  "group": "a1200",
+  "info": "Late production revision, uses 512k x 8 DRAM chips and Budgie Rev.A. Mouse port on separate panel.",
+  "has_layout": "1",
+  "has_netlist": "1",
+  "has_parts": "1",
+  "has_schematic": "0"
+}

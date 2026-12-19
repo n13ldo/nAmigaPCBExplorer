@@ -1,0 +1,82 @@
+{
+  "code": "OK",
+  "message": "",
+  "data": {
+    "pcb_width": "16.2670",
+    "pcb_height": 8.43,
+    "pcb_top": "0.5",
+    "pcb_left": "1.0",
+    "board_height": "8.9300",
+    "dpi": 200,
+    "zoom": 1,
+    "id": "a1200r1d1",
+    "name": {
+      "id": "a1200r1d1",
+      "name": "A1200 Rev 1D.1 (beta)",
+      "experimental": "0",
+      "group": "a1200",
+      "info": "Common production revision, has half-length clockport header. Mouse port connected via ribbon cable.",
+      "has_layout": "1",
+      "has_netlist": "1",
+      "has_parts": "1",
+      "has_schematic": "0"
+    },
+    "schematic_url": null,
+    "layers": [
+      {
+        "layer": "VCC",
+        "id": "1",
+        "orientation": "top"
+      },
+      {
+        "layer": "GND",
+        "id": "2",
+        "orientation": "bot"
+      },
+      {
+        "layer": "OVV",
+        "id": "3",
+        "orientation": "top"
+      },
+      {
+        "layer": "OVG",
+        "id": "4",
+        "orientation": "bot"
+      },
+      {
+        "layer": "TOP",
+        "id": "5",
+        "orientation": "top"
+      },
+      {
+        "layer": "SMT",
+        "id": "6",
+        "orientation": "top"
+      },
+      {
+        "layer": "SST",
+        "id": "7",
+        "orientation": "top"
+      },
+      {
+        "layer": "BOT",
+        "id": "8",
+        "orientation": "bot"
+      },
+      {
+        "layer": "SMB",
+        "id": "9",
+        "orientation": "bot"
+      },
+      {
+        "layer": "SSB",
+        "id": "10",
+        "orientation": "bot"
+      },
+      {
+        "layer": "DRL",
+        "id": 0
+      }
+    ]
+  }
+}

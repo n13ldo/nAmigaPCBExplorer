@@ -1,0 +1,77 @@
+{
+  "code": "OK",
+  "message": "",
+  "data": {
+    "pcb_width": "14.3275",
+    "pcb_height": 5.95,
+    "pcb_top": "0.0",
+    "pcb_left": "0.0",
+    "board_height": "5.9500",
+    "dpi": 200,
+    "zoom": 1,
+    "id": "a2386",
+    "name": {
+      "id": "a2386",
+      "name": "A2386sx Rev 1.0 (beta)",
+      "experimental": "0",
+      "group": "exp",
+      "info": "A2386SX bridge board",
+      "has_layout": "1",
+      "has_netlist": "1",
+      "has_parts": "1",
+      "has_schematic": "0"
+    },
+    "schematic_url": null,
+    "layers": [
+      {
+        "layer": "VCC",
+        "id": "1",
+        "orientation": "top"
+      },
+      {
+        "layer": "GND",
+        "id": "2",
+        "orientation": "bot"
+      },
+      {
+        "layer": "IN1",
+        "id": "6",
+        "orientation": "top"
+      },
+      {
+        "layer": "IN2",
+        "id": "7",
+        "orientation": "bot"
+      },
+      {
+        "layer": "TOP",
+        "id": "3",
+        "orientation": "top"
+      },
+      {
+        "layer": "SMT",
+        "id": "4",
+        "orientation": "top"
+      },
+      {
+        "layer": "SST",
+        "id": "5",
+        "orientation": "top"
+      },
+      {
+        "layer": "BOT",
+        "id": "8",
+        "orientation": "bot"
+      },
+      {
+        "layer": "SMB",
+        "id": "9",
+        "orientation": "bot"
+      },
+      {
+        "layer": "DRL",
+        "id": 0
+      }
+    ]
+  }
+}

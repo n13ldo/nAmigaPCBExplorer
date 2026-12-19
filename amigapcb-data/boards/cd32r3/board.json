@@ -1,0 +1,11 @@
+{
+  "id": "cd32r3",
+  "name": "CD32 Rev 3 (beta)",
+  "experimental": "0",
+  "group": "cd32",
+  "info": "First production revision",
+  "has_layout": "1",
+  "has_netlist": "1",
+  "has_parts": "1",
+  "has_schematic": "0"
+}

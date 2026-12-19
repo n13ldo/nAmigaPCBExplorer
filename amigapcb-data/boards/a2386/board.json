@@ -1,0 +1,11 @@
+{
+  "id": "a2386",
+  "name": "A2386sx Rev 1.0 (beta)",
+  "experimental": "0",
+  "group": "exp",
+  "info": "A2386SX bridge board",
+  "has_layout": "1",
+  "has_netlist": "1",
+  "has_parts": "1",
+  "has_schematic": "0"
+}

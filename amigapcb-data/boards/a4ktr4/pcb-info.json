@@ -1,0 +1,82 @@
+{
+  "code": "OK",
+  "message": "",
+  "data": {
+    "pcb_width": "13.5000",
+    "pcb_height": 13.5155,
+    "pcb_top": "0.5",
+    "pcb_left": "0.5",
+    "board_height": "14.0155",
+    "dpi": 200,
+    "zoom": 1,
+    "id": "a4ktr4",
+    "name": {
+      "id": "a4ktr4",
+      "name": "A4000T Rev.4 (Beta)",
+      "experimental": "0",
+      "group": "a4000t",
+      "info": "Last production revision. Board has minor issues with current code base which will be fixed with the next update. Possible performance issues on low-spec clients due to PCB complexity.",
+      "has_layout": "1",
+      "has_netlist": "1",
+      "has_parts": "1",
+      "has_schematic": "0"
+    },
+    "schematic_url": null,
+    "layers": [
+      {
+        "layer": "GND",
+        "id": "1",
+        "orientation": "top"
+      },
+      {
+        "layer": "IN1",
+        "id": "2",
+        "orientation": "top"
+      },
+      {
+        "layer": "TOP",
+        "id": "3",
+        "orientation": "top"
+      },
+      {
+        "layer": "SMT",
+        "id": "4",
+        "orientation": "top"
+      },
+      {
+        "layer": "SST",
+        "id": "5",
+        "orientation": "top"
+      },
+      {
+        "layer": "VCC",
+        "id": "6",
+        "orientation": "bot"
+      },
+      {
+        "layer": "IN2",
+        "id": "7",
+        "orientation": "bot"
+      },
+      {
+        "layer": "BOT",
+        "id": "8",
+        "orientation": "bot"
+      },
+      {
+        "layer": "SMB",
+        "id": "9",
+        "orientation": "bot"
+      },
+      {
+        "layer": "SSB",
+        "id": "10",
+        "orientation": "bot"
+      },
+      {
+        "layer": "DRL",
+        "id": 0
+      }
+    ]
+  }
+}

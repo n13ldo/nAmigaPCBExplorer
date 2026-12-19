@@ -1,0 +1,11 @@
+{
+  "id": "a4k",
+  "name": "A4000D Rev B",
+  "experimental": "0",
+  "group": "a4000",
+  "info": "Most common board revision with NiCd battery.",
+  "has_layout": "1",
+  "has_netlist": "1",
+  "has_parts": "1",
+  "has_schematic": "0"
+}

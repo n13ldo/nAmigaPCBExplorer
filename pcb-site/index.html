@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Amiga PCB Explorer</title>
+<link rel="stylesheet" href="pcb.css">
+</head>
+<body>
+<div class="titlebar">
+  <span>Amiga PCB Explorer</span>
+  <span class="sub">the retired amigapcb.org, re-implemented as a local site</span>
+</div>
+<div class="wrap">
+  <div class="panel">
+    <h2>About this site</h2>
+    <div class="small">
+      Amiga PCB Explorer was Chris's (Scrat) tool for browsing the copper of real Amiga
+      motherboards and expansion cards; amigapcb.org was retired in December 2026. This
+      local page re-implements it from the openly published board data: the boards below
+      are the original Commodore boards, released under CC BY-SA 4.0. Everything is served
+      from your machine — no network is touched for the board data. Pick a board to open
+      the explorer; layer switches, part search and pin/net highlighting work as before.
+    </div>
+  </div>
+  <div class="panel">
+    <h2>Boards</h2>
+    <table class="boards" id="boardTable">
+      <thead><tr><th>Board</th><th>Notes</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <div class="small" id="status">loading index…</div>
+  </div>
+</div>
+<footer>
+  Data: Chris (Scrat), Amiga PCB Explorer, CC BY-SA 4.0, from the amigapcb-data clone.
+  Viewer logic follows the Amiga Board View converters.
+</footer>
+<script src="loader.js"></script>
+<script>
+"use strict";
+(async () => {
+  const tbody = document.querySelector("#boardTable tbody");
+  const status = document.getElementById("status");
+  try {
+    const boards = await PCB.loadIndex("../amigapcb-data");
+    const groups = new Map();
+    for (const b of boards) {
+      const g = b.group || b.id;
+      if (!groups.has(g)) groups.set(g, []);
+      groups.get(g).push(b);
+    }
+    for (const [group, list] of groups) {
+      const head = document.createElement("tr");
+      head.innerHTML = `<th colspan="3">${group.toUpperCase()} boards</th>`;
+      tbody.appendChild(head);
+      for (const b of list) {
+        const tr = document.createElement("tr");
+        const beta = (b.experimental === "1" || /\(beta\)/i.test(b.name || ""))
+          ? '<span class="beta">beta</span>' : "";
+        tr.innerHTML = `<td><a href="explorer.html?board=${encodeURIComponent(b.id)}">${b.name}</a>${beta}</td>` +
+          `<td class="small">${(b.info || "").trim()}</td>` +
+          `<td><a href="explorer.html?board=${encodeURIComponent(b.id)}">open explorer</a></td>`;
+        tbody.appendChild(tr);
+      }
+    }
+    status.textContent = `${boards.length} boards available locally.`;
+  } catch (err) {
+    status.textContent = "Error: " + err.message;
+  }
+})();
+</script>
+</body>
+</html>

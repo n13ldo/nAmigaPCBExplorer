@@ -1,0 +1,61 @@
+/* Amiga PCB Explorer — local re-implementation of amigapcb.org.
+   Workbench-flavoured chrome, plain and offline. */
+:root {
+  --chrome: #d6d3ce;
+  --chrome-dark: #b8b4ac;
+  --panel: #efedea;
+  --ink: #202020;
+  --accent: #0a5aa7;
+  --beta: #8a4b00;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "Consolas", "Courier New", monospace;
+  background: var(--chrome);
+  color: var(--ink);
+  font-size: 14px;
+}
+.titlebar {
+  background: var(--accent);
+  color: #fff;
+  padding: 8px 14px;
+  font-size: 17px;
+  letter-spacing: 1px;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.titlebar .sub { font-size: 11px; opacity: 0.85; }
+.wrap { max-width: 1100px; margin: 18px auto; padding: 0 12px; }
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--chrome-dark);
+  box-shadow: 2px 2px 0 var(--chrome-dark);
+  padding: 12px 14px;
+  margin-bottom: 14px;
+}
+.panel h2 { margin: 0 0 8px; font-size: 15px; color: var(--accent); }
+table.boards { width: 100%; border-collapse: collapse; }
+table.boards td, table.boards th { padding: 5px 8px; border-bottom: 1px solid var(--chrome-dark); vertical-align: top; }
+table.boards th { text-align: left; font-size: 12px; color: #555; }
+a { color: var(--accent); }
+.beta { color: var(--beta); font-size: 11px; border: 1px solid var(--beta); padding: 0 4px; margin-left: 6px; }
+.small { font-size: 11px; color: #555; }
+/* explorer layout */
+.explorer { display: flex; height: calc(100vh - 40px); gap: 0; }
+.side {
+  width: 250px; min-width: 250px; background: var(--panel);
+  border-right: 1px solid var(--chrome-dark); padding: 10px; overflow-y: auto;
+}
+.side h3 { margin: 4px 0 6px; font-size: 13px; color: var(--accent); }
+.side label { display: block; margin: 2px 0; font-size: 12px; }
+.side input[type="text"] { width: 100%; font-family: inherit; font-size: 12px; padding: 3px; }
+.side button { font-family: inherit; font-size: 12px; padding: 3px 8px; margin: 4px 2px 0 0; }
+.canvasbox { flex: 1; background: #141414; position: relative; }
+canvas { display: block; width: 100%; height: 100%; cursor: grab; }
+.statusbar {
+  position: absolute; left: 0; right: 0; bottom: 0; background: rgba(20,20,20,0.85);
+  color: #cfcfcf; font-size: 11px; padding: 4px 8px; pointer-events: none;
+}
+footer { padding: 10px 14px; font-size: 11px; color: #555; }

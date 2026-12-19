@@ -1,0 +1,77 @@
+{
+  "code": "OK",
+  "message": "",
+  "data": {
+    "pcb_width": "10.5725",
+    "pcb_height": 14.51,
+    "pcb_top": "0.5",
+    "pcb_left": "1.0",
+    "board_height": "15.0100",
+    "dpi": 200,
+    "zoom": 1,
+    "id": "a4k",
+    "name": {
+      "id": "a4k",
+      "name": "A4000D Rev B",
+      "experimental": "0",
+      "group": "a4000",
+      "info": "Most common board revision with NiCd battery.",
+      "has_layout": "1",
+      "has_netlist": "1",
+      "has_parts": "1",
+      "has_schematic": "0"
+    },
+    "schematic_url": null,
+    "layers": [
+      {
+        "layer": "VCC",
+        "id": "8",
+        "orientation": "top"
+      },
+      {
+        "layer": "OVV",
+        "id": "9",
+        "orientation": "top"
+      },
+      {
+        "layer": "GND",
+        "id": "7",
+        "orientation": "bot"
+      },
+      {
+        "layer": "TOP",
+        "id": "1",
+        "orientation": "top"
+      },
+      {
+        "layer": "SMT",
+        "id": "2",
+        "orientation": "top"
+      },
+      {
+        "layer": "SST",
+        "id": "3",
+        "orientation": "top"
+      },
+      {
+        "layer": "BOT",
+        "id": "4",
+        "orientation": "bot"
+      },
+      {
+        "layer": "SMB",
+        "id": "5",
+        "orientation": "bot"
+      },
+      {
+        "layer": "SSB",
+        "id": "6",
+        "orientation": "bot"
+      },
+      {
+        "layer": "DRL",
+        "id": 0
+      }
+    ]
+  }
+}

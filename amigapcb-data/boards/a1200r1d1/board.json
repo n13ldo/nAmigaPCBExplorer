@@ -1,0 +1,11 @@
+{
+  "id": "a1200r1d1",
+  "name": "A1200 Rev 1D.1 (beta)",
+  "experimental": "0",
+  "group": "a1200",
+  "info": "Common production revision, has half-length clockport header. Mouse port connected via ribbon cable.",
+  "has_layout": "1",
+  "has_netlist": "1",
+  "has_parts": "1",
+  "has_schematic": "0"
+}

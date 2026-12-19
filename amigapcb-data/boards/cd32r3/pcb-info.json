@@ -1,0 +1,77 @@
+{
+  "code": "OK",
+  "message": "",
+  "data": {
+    "pcb_width": "11.7525",
+    "pcb_height": 6.9,
+    "pcb_top": "2.0",
+    "pcb_left": "0.995",
+    "board_height": "8.9000",
+    "dpi": 200,
+    "zoom": 1,
+    "id": "cd32r3",
+    "name": {
+      "id": "cd32r3",
+      "name": "CD32 Rev 3 (beta)",
+      "experimental": "0",
+      "group": "cd32",
+      "info": "First production revision",
+      "has_layout": "1",
+      "has_netlist": "1",
+      "has_parts": "1",
+      "has_schematic": "0"
+    },
+    "schematic_url": null,
+    "layers": [
+      {
+        "layer": "VCC",
+        "id": "1",
+        "orientation": "top"
+      },
+      {
+        "layer": "GND",
+        "id": "2",
+        "orientation": "bot"
+      },
+      {
+        "layer": "OVV",
+        "id": "3",
+        "orientation": "top"
+      },
+      {
+        "layer": "TOP",
+        "id": "4",
+        "orientation": "top"
+      },
+      {
+        "layer": "SMT",
+        "id": "5",
+        "orientation": "top"
+      },
+      {
+        "layer": "SST",
+        "id": "6",
+        "orientation": "top"
+      },
+      {
+        "layer": "BOT",
+        "id": "7",
+        "orientation": "bot"
+      },
+      {
+        "layer": "SMB",
+        "id": "8",
+        "orientation": "bot"
+      },
+      {
+        "layer": "SSB",
+        "id": "9",
+        "orientation": "bot"
+      },
+      {
+        "layer": "DRL",
+        "id": 0
+      }
+    ]
+  }
+}

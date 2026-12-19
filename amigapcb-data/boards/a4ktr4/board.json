@@ -1,0 +1,11 @@
+{
+  "id": "a4ktr4",
+  "name": "A4000T Rev.4 (Beta)",
+  "experimental": "0",
+  "group": "a4000t",
+  "info": "Last production revision. Board has minor issues with current code base which will be fixed with the next update. Possible performance issues on low-spec clients due to PCB complexity.",
+  "has_layout": "1",
+  "has_netlist": "1",
+  "has_parts": "1",
+  "has_schematic": "0"
+}

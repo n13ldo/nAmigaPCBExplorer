@@ -1,0 +1,82 @@
+{
+  "code": "OK",
+  "message": "",
+  "data": {
+    "pcb_width": "16.2675",
+    "pcb_height": 8.43,
+    "pcb_top": "0.5",
+    "pcb_left": "1.0",
+    "board_height": "8.9300",
+    "dpi": 200,
+    "zoom": 1,
+    "id": "a1200r2b",
+    "name": {
+      "id": "a1200r2b",
+      "name": "A1200 Rev 2B",
+      "experimental": "0",
+      "group": "a1200",
+      "info": "Late production revision, uses 512k x 8 DRAM chips and Budgie Rev.A. Mouse port on separate panel.",
+      "has_layout": "1",
+      "has_netlist": "1",
+      "has_parts": "1",
+      "has_schematic": "0"
+    },
+    "schematic_url": null,
+    "layers": [
+      {
+        "layer": "VCC",
+        "id": "1",
+        "orientation": "top"
+      },
+      {
+        "layer": "OVV",
+        "id": "2",
+        "orientation": "top"
+      },
+      {
+        "layer": "GND",
+        "id": "3",
+        "orientation": "bot"
+      },
+      {
+        "layer": "OVG",
+        "id": "4",
+        "orientation": "bot"
+      },
+      {
+        "layer": "TOP",
+        "id": "5",
+        "orientation": "top"
+      },
+      {
+        "layer": "SMT",
+        "id": "6",
+        "orientation": "top"
+      },
+      {
+        "layer": "SST",
+        "id": "7",
+        "orientation": "top"
+      },
+      {
+        "layer": "BOT",
+        "id": "8",
+        "orientation": "bot"
+      },
+      {
+        "layer": "SMB",
+        "id": "9",
+        "orientation": "bot"
+      },
+      {
+        "layer": "SSB",
+        "id": "10",
+        "orientation": "bot"
+      },
+      {
+        "layer": "DRL",
+        "id": 0
+      }
+    ]
+  }
+}
