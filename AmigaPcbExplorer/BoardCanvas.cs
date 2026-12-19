@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 
 namespace AmigaPcbExplorer;
 
@@ -11,7 +12,8 @@ public class BoardCanvas : FrameworkElement
     // repaints the canvas without any code-behind involvement.
     public static readonly DependencyProperty BoardProperty = DependencyProperty.Register(
         nameof(Board), typeof(Board), typeof(BoardCanvas),
-        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender,
+            static (d, _) => ((BoardCanvas)d).ResetCaches()));
     public Board Board { get => (Board)GetValue(BoardProperty); set => SetValue(BoardProperty, value); }
 
     public static readonly DependencyProperty ShowLabelsProperty = DependencyProperty.Register(
@@ -57,6 +59,38 @@ public class BoardCanvas : FrameworkElement
     double _rotationDeg;  // view rotation, degrees clockwise on screen
     bool _panning;
     Point _panStart;
+
+    // Render caches. Text measurement and geometry building dominate a frame,
+    // so they are rebuilt on state change, not on every paint.
+    readonly Dictionary<string, Brush> _layerBrushes = new();
+    Brush _bgBrush;
+    Color _bgColor;
+    readonly Dictionary<Part, FormattedText> _labelFill = new();
+    readonly Dictionary<Part, FormattedText> _labelShadow = new();
+    Color _labelFillColor, _labelShadowColor;
+    Dictionary<(RenderedLayer, string), StreamGeometry> _hlGeo;
+    List<HighlightGroup> _hlGroupsKey;
+    Board _hlBoardKey;
+    string _hlLayersKey;
+
+    // The layer artwork is rasterised once per view state and blitted while
+    // panning, so dragging never re-tessellates the whole board.
+    RenderTargetBitmap _viewCache;
+    Board _cacheBoard;
+    string _cacheLayers;
+    double _cacheZoom, _cacheRot, _cachePanX, _cachePanY, _cacheW, _cacheH;
+
+    void ResetCaches()
+    {
+        _layerBrushes.Clear();
+        _labelFill.Clear();
+        _labelShadow.Clear();
+        _hlGeo = null;
+        _hlGroupsKey = null;
+        _hlBoardKey = null;
+        _hlLayersKey = null;
+        _viewCache = null;
+    }
 
     static readonly Typeface LabelTypeface = new(
         new FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal);
@@ -158,23 +192,54 @@ public class BoardCanvas : FrameworkElement
 
     public void RenderFrame(DrawingContext dc) => OnRender(dc);
 
-    protected override void OnRender(DrawingContext dc)
+    // Rasterises the visible layer artwork for the current view state.
+    void EnsureViewCache(Board b)
     {
-        dc.DrawRectangle(new SolidColorBrush(Theme.CanvasBg), null,
-            new Rect(0, 0, ActualWidth, ActualHeight));
+        string layersKey = string.Join(",", VisibleLayers);
+        if (_viewCache != null
+            && ReferenceEquals(_cacheBoard, b)
+            && _cacheZoom == _zoom
+            && _cacheRot == _rotationDeg
+            && _cacheW == ActualWidth && _cacheH == ActualHeight
+            && _cacheLayers == layersKey)
+            return;
 
-        var b = Board;
-        if (b == null || ActualWidth <= 0 || ActualHeight <= 0) return;
+        _cacheBoard = b;
+        _cacheZoom = _zoom;
+        _cacheRot = _rotationDeg;
+        _cachePanX = _panX;
+        _cachePanY = _panY;
+        _cacheW = ActualWidth;
+        _cacheH = ActualHeight;
+        _cacheLayers = layersKey;
 
-        dc.PushTransform(new MatrixTransform(WorldMatrix()));
+        int w = Math.Max(1, (int)ActualWidth), h = Math.Max(1, (int)ActualHeight);
+        var rtb = new RenderTargetBitmap(w, h, 96, 96, PixelFormats.Pbgra32);
+        var dv = new DrawingVisual();
+        using (var dc = dv.RenderOpen())
+        {
+            dc.PushTransform(new MatrixTransform(WorldMatrix()));
+            DrawLayers(dc, b);
+            dc.Pop();
+        }
+        rtb.Render(dv);
+        rtb.Freeze();
+        _viewCache = rtb;
+    }
 
+    void DrawLayers(DrawingContext dc, Board b)
+    {
         foreach (var layer in b.Layers)
         {
             if (!VisibleLayers.Contains(layer.Name)) continue;
 
-            var brush = new SolidColorBrush(layer.Color);
-            if (layer.IsMask) brush = new SolidColorBrush(Color.FromArgb(190, layer.Color.R, layer.Color.G, layer.Color.B));
-            brush.Freeze();
+            if (!_layerBrushes.TryGetValue(layer.Name, out var brush))
+            {
+                brush = layer.IsMask
+                    ? Freeze(new SolidColorBrush(Color.FromArgb(190, layer.Color.R, layer.Color.G, layer.Color.B)))
+                    : Freeze(new SolidColorBrush(layer.Color));
+                _layerBrushes[layer.Name] = brush;
+            }
 
             foreach (var (geometry, penMm) in layer.Strokes)
             {
@@ -185,16 +250,25 @@ public class BoardCanvas : FrameworkElement
             if (layer.Fill != null)
                 dc.DrawGeometry(brush, null, layer.Fill);
         }
+    }
 
-        // Highlighted trace groups, drawn over the copper in their own colour.
+    // Builds (and memoises) the highlight geometry for the current group set.
+    void EnsureHighlightCache(Board b)
+    {
+        string layersKey = string.Join(",", VisibleLayers);
+        if (_hlGeo != null && ReferenceEquals(_hlGroupsKey, HighlightGroups)
+            && ReferenceEquals(_hlBoardKey, b) && _hlLayersKey == layersKey)
+            return;
+
+        _hlGeo = new Dictionary<(RenderedLayer, string), StreamGeometry>();
+        _hlGroupsKey = HighlightGroups;
+        _hlBoardKey = b;
+        _hlLayersKey = layersKey;
+
         foreach (var group in HighlightGroups)
         {
-            var brush = Freeze(new SolidColorBrush(group.Color));
-            var pen = new Pen(brush, Math.Max(1.2 / _zoom, 0.4));
-            pen.Freeze();
             foreach (var layer in b.Layers)
             {
-                if (!VisibleLayers.Contains(layer.Name)) continue;
                 var geo = new StreamGeometry();
                 bool any = false;
                 using (var ctx = geo.Open())
@@ -210,7 +284,53 @@ public class BoardCanvas : FrameworkElement
                 }
                 if (!any) continue;
                 geo.Freeze();
-                dc.DrawGeometry(null, pen, geo);
+                _hlGeo[(layer, group.Net)] = geo;
+            }
+        }
+    }
+
+    protected override void OnRender(DrawingContext dc)
+    {
+        if (_bgBrush == null || _bgColor != Theme.CanvasBg)
+        {
+            _bgColor = Theme.CanvasBg;
+            _bgBrush = Freeze(new SolidColorBrush(_bgColor));
+        }
+        dc.DrawRectangle(_bgBrush, null, new Rect(0, 0, ActualWidth, ActualHeight));
+
+        var b = Board;
+        if (b == null || ActualWidth <= 0 || ActualHeight <= 0) return;
+
+        EnsureViewCache(b);
+
+        // Panning only shifts the cached raster; the rotation is applied first
+        // because pan sits inside the rotation transform in WorldMatrix.
+        double dx = _panX - _cachePanX, dy = _panY - _cachePanY;
+        if (_rotationDeg != 0)
+        {
+            double t = _rotationDeg * Math.PI / 180;
+            (dx, dy) = (dx * Math.Cos(t) - dy * Math.Sin(t),
+                        dx * Math.Sin(t) + dy * Math.Cos(t));
+        }
+        dc.DrawImage(_viewCache,
+            new Rect(Math.Round(dx), Math.Round(dy), _viewCache.Width, _viewCache.Height));
+
+        dc.PushTransform(new MatrixTransform(WorldMatrix()));
+
+        // Highlighted trace groups, drawn over the copper in their own colour.
+        // Geometry is cached and only rebuilt when the groups, board or
+        // visible layers change, so panning with a highlight stays smooth.
+        EnsureHighlightCache(b);
+        foreach (var group in HighlightGroups)
+        {
+            var brush = Freeze(new SolidColorBrush(group.Color));
+            var pen = new Pen(brush, Math.Max(1.2 / _zoom, 0.4));
+            pen.Freeze();
+            foreach (var layer in b.Layers)
+            {
+                if (!VisibleLayers.Contains(layer.Name)) continue;
+                if (_hlGeo != null && _hlGeo.TryGetValue((layer, group.Net), out var geo))
+                    dc.DrawGeometry(null, pen, geo);
             }
         }
 
@@ -264,22 +384,38 @@ public class BoardCanvas : FrameworkElement
 
         dc.Pop();
 
-        // Labels in screen space (never mirrored).
+        // Labels in screen space (never mirrored). FormattedText measurement is
+        // cached per part; the cache is dropped when theme colours change.
         if (ShowLabels && b.Parts.Count <= 800)
         {
+            if (_labelFillColor != Theme.LabelFg || _labelShadowColor != Theme.LabelShadow)
+            {
+                _labelFillColor = Theme.LabelFg;
+                _labelShadowColor = Theme.LabelShadow;
+                _labelFill.Clear();
+                _labelShadow.Clear();
+            }
+
             foreach (var part in b.Parts)
             {
                 var sp = ScreenFromWorld(part.Xm, part.Ym);
                 if (sp.X < -80 || sp.Y < -30 || sp.X > ActualWidth + 80 || sp.Y > ActualHeight + 30) continue;
 
-                var shadowBrush = Freeze(new SolidColorBrush(Theme.LabelShadow));
-                var fillBrush = Freeze(new SolidColorBrush(Theme.LabelFg));
-                var ftShadow = new FormattedText(part.Comp,
-                    System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
-                    LabelTypeface, 10, shadowBrush, 1.0);
-                var ft = new FormattedText(part.Comp,
-                    System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
-                    LabelTypeface, 10, fillBrush, 1.0);
+                if (!_labelFill.TryGetValue(part, out var ft))
+                {
+                    ft = new FormattedText(part.Comp,
+                        System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
+                        LabelTypeface, 10, Freeze(new SolidColorBrush(Theme.LabelFg)), 1.0);
+                    _labelFill[part] = ft;
+                }
+                if (!_labelShadow.TryGetValue(part, out var ftShadow))
+                {
+                    ftShadow = new FormattedText(part.Comp,
+                        System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
+                        LabelTypeface, 10, Freeze(new SolidColorBrush(Theme.LabelShadow)), 1.0);
+                    _labelShadow[part] = ftShadow;
+                }
+
                 var pos = new Point(sp.X - ft.Width / 2, sp.Y - ft.Height - 3);
                 dc.DrawText(ftShadow, new Point(pos.X + 1, pos.Y + 1));   // shadow
                 dc.DrawText(ft, pos);
