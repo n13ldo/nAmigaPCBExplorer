@@ -6,15 +6,47 @@ namespace AmigaPcbExplorer;
 
 public class BoardCanvas : FrameworkElement
 {
-    public Board Board;
-    public bool ShowLabels = true;
-    public bool ShowBoxes;
-    public readonly HashSet<string> VisibleLayers = new(StringComparer.OrdinalIgnoreCase);
-    public PartPin SelectedPin;
-    public string HighlightNode;
+    // View-model driven state. Every piece of render state is a dependency
+    // property bound from the view model in XAML, so changing the model
+    // repaints the canvas without any code-behind involvement.
+    public static readonly DependencyProperty BoardProperty = DependencyProperty.Register(
+        nameof(Board), typeof(Board), typeof(BoardCanvas),
+        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+    public Board Board { get => (Board)GetValue(BoardProperty); set => SetValue(BoardProperty, value); }
+
+    public static readonly DependencyProperty ShowLabelsProperty = DependencyProperty.Register(
+        nameof(ShowLabels), typeof(bool), typeof(BoardCanvas),
+        new FrameworkPropertyMetadata(true, FrameworkPropertyMetadataOptions.AffectsRender));
+    public bool ShowLabels { get => (bool)GetValue(ShowLabelsProperty); set => SetValue(ShowLabelsProperty, value); }
+
+    public static readonly DependencyProperty ShowBoxesProperty = DependencyProperty.Register(
+        nameof(ShowBoxes), typeof(bool), typeof(BoardCanvas),
+        new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
+    public bool ShowBoxes { get => (bool)GetValue(ShowBoxesProperty); set => SetValue(ShowBoxesProperty, value); }
+
+    public static readonly DependencyProperty VisibleLayersProperty = DependencyProperty.Register(
+        nameof(VisibleLayers), typeof(List<string>), typeof(BoardCanvas),
+        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+    public List<string> VisibleLayers
+    {
+        get => (List<string>)GetValue(VisibleLayersProperty) ?? new List<string>();
+        set => SetValue(VisibleLayersProperty, value);
+    }
 
     // Highlighted trace groups: one contrasting colour per selected net.
-    public List<(string Net, Color Color)> HighlightGroups = new();
+    public static readonly DependencyProperty HighlightGroupsProperty = DependencyProperty.Register(
+        nameof(HighlightGroups), typeof(List<HighlightGroup>), typeof(BoardCanvas),
+        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+    public List<HighlightGroup> HighlightGroups
+    {
+        get => (List<HighlightGroup>)GetValue(HighlightGroupsProperty) ?? new List<HighlightGroup>();
+        set => SetValue(HighlightGroupsProperty, value);
+    }
+
+    // Interaction state owned by the canvas itself (set on click, cleared by the
+    // view on the view model's Clear event).
+    public PartPin SelectedPin;
+    public string HighlightNode;
 
     public event Action<PartPin> PinClicked;
     public event Action<PartPin> PinHovered;
@@ -22,6 +54,7 @@ public class BoardCanvas : FrameworkElement
     double _zoom = 3;
     double _cx, _cy;      // world centre (mm, y up)
     double _panX, _panY;  // pan in screen px
+    double _rotationDeg;  // view rotation, degrees clockwise on screen
     bool _panning;
     Point _panStart;
 
@@ -40,6 +73,15 @@ public class BoardCanvas : FrameworkElement
 
     // ------------------------------------------------------------ navigation
 
+    public double RotationDeg => _rotationDeg;
+
+    // Rotate the view by delta degrees (positive = clockwise on screen).
+    public void RotateView(double deltaDeg)
+    {
+        _rotationDeg = ((_rotationDeg + deltaDeg) % 360 + 360) % 360;
+        InvalidateVisual();
+    }
+
     public void Fit()
     {
         if (Board == null || ActualWidth <= 0 || ActualHeight <= 0) return;
@@ -48,7 +90,11 @@ public class BoardCanvas : FrameworkElement
         _cx = b.X + b.Width / 2;
         _cy = b.Y + b.Height / 2;
         _panX = _panY = 0;
-        _zoom = Math.Min(ActualWidth / b.Width, ActualHeight / b.Height) * 0.94;
+        // A quarter-turn swaps which screen axis the long board dimension rides on.
+        double bw = b.Width, bh = b.Height;
+        double rn = ((_rotationDeg % 360) + 360) % 360;
+        if (Math.Abs(rn - 90) < 0.01 || Math.Abs(rn - 270) < 0.01) (bw, bh) = (bh, bw);
+        _zoom = Math.Min(ActualWidth / bw, ActualHeight / bh) * 0.94;
         InvalidateVisual();
     }
 
@@ -71,16 +117,42 @@ public class BoardCanvas : FrameworkElement
         m.Translate(-_cx, -_cy);
         m.Scale(_zoom, -_zoom);                       // y flip: world y up -> screen y down
         m.Translate(ActualWidth / 2 + _panX, ActualHeight / 2 + _panY);
+        if (_rotationDeg != 0)
+        {
+            // Rotate the whole view about the canvas centre (screen space, y down:
+            // positive degrees turn clockwise on screen).
+            m.Translate(-ActualWidth / 2, -ActualHeight / 2);
+            m.Rotate(_rotationDeg);
+            m.Translate(ActualWidth / 2, ActualHeight / 2);
+        }
         return m;
     }
 
-    Point WorldFromScreen(Point p) => new(
-        (p.X - ActualWidth / 2 - _panX) / _zoom + _cx,
-        -(p.Y - ActualHeight / 2 - _panY) / _zoom + _cy);
+    public Point WorldFromScreen(Point p)
+    {
+        double ux = p.X - ActualWidth / 2, uy = p.Y - ActualHeight / 2;
+        if (_rotationDeg != 0)
+        {
+            double t = _rotationDeg * Math.PI / 180;
+            (ux, uy) = (ux * Math.Cos(t) + uy * Math.Sin(t),
+                        -ux * Math.Sin(t) + uy * Math.Cos(t));
+        }
+        return new((ux - _panX) / _zoom + _cx, -(uy - _panY) / _zoom + _cy);
+    }
 
-    Point ScreenFromWorld(double wx, double wy) => new(
-        (wx - _cx) * _zoom + ActualWidth / 2 + _panX,
-        -(wy - _cy) * _zoom + ActualHeight / 2 + _panY);
+    public Point ScreenFromWorld(double wx, double wy)
+    {
+        double bx = (wx - _cx) * _zoom + ActualWidth / 2 + _panX;
+        double by = -(wy - _cy) * _zoom + ActualHeight / 2 + _panY;
+        if (_rotationDeg != 0)
+        {
+            double t = _rotationDeg * Math.PI / 180;
+            double dx = bx - ActualWidth / 2, dy = by - ActualHeight / 2;
+            bx = ActualWidth / 2 + dx * Math.Cos(t) - dy * Math.Sin(t);
+            by = ActualHeight / 2 + dx * Math.Sin(t) + dy * Math.Cos(t);
+        }
+        return new(bx, by);
+    }
 
     // ------------------------------------------------------------ rendering
 
@@ -115,9 +187,9 @@ public class BoardCanvas : FrameworkElement
         }
 
         // Highlighted trace groups, drawn over the copper in their own colour.
-        foreach (var (net, color) in HighlightGroups)
+        foreach (var group in HighlightGroups)
         {
-            var brush = Freeze(new SolidColorBrush(color));
+            var brush = Freeze(new SolidColorBrush(group.Color));
             var pen = new Pen(brush, Math.Max(1.2 / _zoom, 0.4));
             pen.Freeze();
             foreach (var layer in b.Layers)
@@ -129,7 +201,7 @@ public class BoardCanvas : FrameworkElement
                 {
                     foreach (var t in layer.Traces)
                     {
-                        if (t.Net != net) continue;
+                        if (t.Net != group.Net) continue;
                         ctx.BeginFigure(new Point(t.Pts[0].X, t.Pts[0].Y), false, false);
                         for (int i = 1; i < t.Pts.Count; i++)
                             ctx.LineTo(new Point(t.Pts[i].X, t.Pts[i].Y), true, true);
@@ -143,15 +215,15 @@ public class BoardCanvas : FrameworkElement
         }
 
         // Highlight all pins of the selected net, in that net's group colour.
-        if (!string.IsNullOrEmpty(HighlightNode) && b.PinsByNode.TryGetValue(HighlightNode, out var group))
+        if (!string.IsNullOrEmpty(HighlightNode) && b.PinsByNode.TryGetValue(HighlightNode, out var netGroup))
         {
             Color ringColor = Color.FromRgb(0xFF, 0xD5, 0x4F);
-            foreach (var g in HighlightGroups)
-                if (g.Net == HighlightNode) ringColor = g.Color;
+            foreach (var hg in HighlightGroups)
+                if (hg.Net == HighlightNode) ringColor = hg.Color;
             var pen = new Pen(new SolidColorBrush(ringColor), Math.Max(0.25, 1.2 / _zoom));
             pen.Freeze();
             double r = Math.Max(0.8, 3.0 / _zoom);
-            foreach (var pin in group)
+            foreach (var pin in netGroup)
             {
                 if (pin.OffBoard) continue;
                 dc.DrawEllipse(null, pen, new Point(pin.Xm, pin.Ym), r, r);
@@ -263,8 +335,17 @@ public class BoardCanvas : FrameworkElement
         if (_panning)
         {
             var p = e.GetPosition(this);
-            _panX += p.X - _panStart.X;
-            _panY += p.Y - _panStart.Y;
+            double dx = p.X - _panStart.X, dy = p.Y - _panStart.Y;
+            if (_rotationDeg != 0)
+            {
+                // Pan is applied inside the view rotation, so undo the rotation
+                // of the screen delta to make the board follow the cursor.
+                double t = _rotationDeg * Math.PI / 180;
+                (dx, dy) = (dx * Math.Cos(t) + dy * Math.Sin(t),
+                            -dx * Math.Sin(t) + dy * Math.Cos(t));
+            }
+            _panX += dx;
+            _panY += dy;
             _panStart = p;
             InvalidateVisual();
             return;

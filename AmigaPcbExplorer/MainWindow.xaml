@@ -2,6 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:AmigaPcbExplorer"
+        xmlns:vm="clr-namespace:AmigaPcbExplorer.ViewModels"
         xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
         Title="Amiga PCB Explorer — WPF" Height="780" Width="1320"
         Icon="Assets/appicon.png"
@@ -9,6 +10,9 @@
         FontFamily="Segoe UI" FontSize="12"
         WindowStyle="None" ResizeMode="CanResize"
         Loaded="Window_Loaded">
+    <Window.DataContext>
+        <vm:MainWindowViewModel/>
+    </Window.DataContext>
     <shell:WindowChrome.WindowChrome>
         <shell:WindowChrome CaptionHeight="34" ResizeBorderThickness="6"
                             CornerRadius="0" GlassFrameThickness="0"
@@ -27,16 +31,17 @@
                 </Grid.ColumnDefinitions>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
                     <Image Source="Assets/appicon.png" Width="18" Height="18"
-                           VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            VerticalAlignment="Center" Margin="0,0,8,0"/>
                     <TextBlock Text="Amiga PCB Explorer" FontWeight="SemiBold"
-                               Foreground="{DynamicResource TitleText}"/>
-                    <TextBlock x:Name="txtVersion" Margin="10,1,0,0" VerticalAlignment="Center"
-                               Foreground="{DynamicResource DimText}"/>
+                                Foreground="{DynamicResource TitleText}"/>
+                    <TextBlock Text="{Binding VersionText}" Margin="10,1,0,0" VerticalAlignment="Center"
+                                Foreground="{DynamicResource DimText}"/>
                 </StackPanel>
                 <StackPanel Grid.Column="1" Orientation="Horizontal">
-                    <Button x:Name="btnTheme" Style="{StaticResource CaptionButton}"
-                            FontFamily="Segoe UI Symbol" FontSize="13" Content="&#x263E;"
-                            ToolTip="Switch light/dark theme" Click="BtnTheme_Click"
+                    <Button Style="{StaticResource CaptionButton}"
+                            FontFamily="Segoe UI Symbol" FontSize="13"
+                            Content="{Binding ThemeGlyph}" ToolTip="{Binding ThemeToolTip}"
+                            Command="{Binding ToggleThemeCommand}"
                             WindowChrome.IsHitTestVisibleInChrome="True"/>
                     <Button x:Name="btnMin" Style="{StaticResource CaptionButton}"
                             FontFamily="Segoe MDL2 Assets" FontSize="10" Content="&#xE921;"
@@ -52,7 +57,7 @@
         </Border>
 
         <StatusBar DockPanel.Dock="Bottom" Background="{DynamicResource PanelBg}">
-            <TextBlock x:Name="txtStatus" Foreground="{DynamicResource Text}"/>
+            <TextBlock Text="{Binding StatusText}" Foreground="{DynamicResource Text}"/>
         </StatusBar>
 
         <Grid Margin="8">
@@ -62,7 +67,7 @@
             </Grid.ColumnDefinitions>
 
             <!-- Left: boards, layers, options, search, board and selection info -->
-            <Grid Grid.Column="0" Margin="0,0,8,0">
+            <Grid Grid.Column="0" Margin="0,0,10,0">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="170"/>
@@ -77,38 +82,51 @@
                 </Grid.RowDefinitions>
 
                 <TextBlock Grid.Row="0" Text="Boards" FontWeight="Bold" Margin="2,0,0,4"/>
-                <ListBox Grid.Row="1" x:Name="lstBoards" DisplayMemberPath="Name"
-                         SelectionChanged="Boards_SelectionChanged"
+                <ListBox Grid.Row="1" ItemsSource="{Binding Boards}"
+                         SelectedItem="{Binding SelectedBoard}"
+                         DisplayMemberPath="Name"
                          Background="{DynamicResource PanelBg}" Foreground="{DynamicResource Text}"
                          BorderBrush="{DynamicResource PanelBorder}"/>
 
                 <TextBlock Grid.Row="2" Text="Layers" FontWeight="Bold" Margin="2,10,0,4"/>
                 <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto">
-                    <StackPanel x:Name="pnlLayers" Margin="2,0,0,0"/>
+                    <ItemsControl ItemsSource="{Binding Layers}" Margin="2,0,0,0">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <CheckBox Content="{Binding Name}"
+                                          IsChecked="{Binding IsVisible, Mode=TwoWay}"
+                                          Foreground="{Binding Brush}" Margin="0,2,0,2"/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
                 </ScrollViewer>
 
                 <StackPanel Grid.Row="4" Margin="2,8,0,0">
-                    <CheckBox x:Name="chkLabels" Content="Part labels" IsChecked="True"
-                              Foreground="{DynamicResource Text}" Checked="Options_Changed" Unchecked="Options_Changed"/>
-                    <CheckBox x:Name="chkBoxes" Content="Part boxes"
-                              Foreground="{DynamicResource Text}" Checked="Options_Changed" Unchecked="Options_Changed"/>
+                    <CheckBox Content="Part labels" IsChecked="{Binding ShowLabels, Mode=TwoWay}"
+                              Foreground="{DynamicResource Text}"/>
+                    <CheckBox Content="Part boxes" IsChecked="{Binding ShowBoxes, Mode=TwoWay}"
+                              Foreground="{DynamicResource Text}"/>
                 </StackPanel>
 
                 <DockPanel Grid.Row="5" Margin="2,8,0,0">
-                    <Button DockPanel.Dock="Right" x:Name="btnSearch" Content="Find"
-                            Width="52" Click="Search_Click"/>
-                    <TextBox x:Name="txtSearch" KeyDown="Search_KeyDown"
+                    <Button DockPanel.Dock="Right" Content="Find" Width="52"
+                            Command="{Binding SearchCommand}"/>
+                    <TextBox Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}"
                              Background="{DynamicResource PanelBg}" Foreground="{DynamicResource Text}"
                              BorderBrush="{DynamicResource PanelBorder}"
-                             VerticalContentAlignment="Center"/>
+                             VerticalContentAlignment="Center">
+                        <TextBox.InputBindings>
+                            <KeyBinding Key="Enter" Command="{Binding SearchCommand}"/>
+                        </TextBox.InputBindings>
+                    </TextBox>
                 </DockPanel>
 
                 <TextBlock Grid.Row="6" Text="Board" FontWeight="Bold" Margin="2,12,0,4"/>
                 <Border Grid.Row="7" Background="{DynamicResource PanelBg}"
                         BorderBrush="{DynamicResource PanelBorder}"
                         BorderThickness="1" Padding="8">
-                    <TextBlock x:Name="txtBoardInfo" TextWrapping="Wrap"
-                               Foreground="{DynamicResource Text}" Text="(select a board)"/>
+                    <TextBlock Text="{Binding BoardInfoText}" TextWrapping="Wrap"
+                               Foreground="{DynamicResource Text}"/>
                 </Border>
 
                 <TextBlock Grid.Row="8" Text="Selection" FontWeight="Bold" Margin="2,12,0,4"/>
@@ -116,8 +134,8 @@
                         BorderBrush="{DynamicResource PanelBorder}"
                         BorderThickness="1" Padding="8">
                     <ScrollViewer VerticalScrollBarVisibility="Auto">
-                        <TextBlock x:Name="txtSel" TextWrapping="Wrap"
-                                   Foreground="{DynamicResource Text}" Text="(none)"/>
+                        <TextBlock Text="{Binding SelectionText}" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource Text}"/>
                     </ScrollViewer>
                 </Border>
             </Grid>
@@ -129,13 +147,25 @@
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
                 <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,6">
-                    <Button x:Name="btnFit" Content="Fit" Width="60" Margin="0,0,6,0" Click="Fit_Click"/>
-                    <Button x:Name="btnClear" Content="Clear selection" Width="100" Click="Clear_Click"/>
+                    <Button Content="Fit" Width="60" Margin="0,0,6,0" Command="{Binding FitCommand}"/>
+                    <Button Content="Clear selection" Width="100" Margin="0,0,6,0"
+                            Command="{Binding ClearCommand}"/>
+                    <Button Content="&#x21BA;" FontFamily="Segoe UI Symbol" FontSize="14"
+                            Width="36" Margin="10,0,4,0" ToolTip="Rotate view 90° left"
+                            Command="{Binding RotateLeftCommand}"/>
+                    <Button Content="&#x21BB;" FontFamily="Segoe UI Symbol" FontSize="14"
+                            Width="36" ToolTip="Rotate view 90° right"
+                            Command="{Binding RotateRightCommand}"/>
                     <TextBlock Text="Scroll = zoom · Drag = pan · Click a pin for its net"
                                Foreground="{DynamicResource DimText}" VerticalAlignment="Center"
                                Margin="10,0,0,0"/>
                 </StackPanel>
-                <local:BoardCanvas Grid.Row="1" x:Name="canvas" ClipToBounds="True"/>
+                <local:BoardCanvas Grid.Row="1" x:Name="canvas" ClipToBounds="True"
+                                   Board="{Binding Board}"
+                                   ShowLabels="{Binding ShowLabels}"
+                                   ShowBoxes="{Binding ShowBoxes}"
+                                   VisibleLayers="{Binding VisibleLayers}"
+                                   HighlightGroups="{Binding HighlightGroups}"/>
             </Grid>
         </Grid>
     </DockPanel>

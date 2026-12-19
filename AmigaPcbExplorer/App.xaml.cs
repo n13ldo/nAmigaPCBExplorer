@@ -79,10 +79,12 @@ public partial class App : Application
             Board = board,
             ShowLabels = true
         };
-        foreach (var n in new[] { "TOP", "BOT", "SST", "DRL" })
-            canvas.VisibleLayers.Add(n);
+        canvas.VisibleLayers = new List<string> { "TOP", "BOT", "SST", "DRL" };
         if (!string.IsNullOrEmpty(net))
-            canvas.HighlightGroups.Add((net, Color.FromRgb(0xFF, 0xD5, 0x4F)));
+            canvas.HighlightGroups = new List<HighlightGroup>
+            {
+                new HighlightGroup(net, Color.FromRgb(0xFF, 0xD5, 0x4F))
+            };
         canvas.Measure(new Size(1400, 800));
         canvas.Arrange(new Rect(0, 0, 1400, 800));
         canvas.UpdateLayout();

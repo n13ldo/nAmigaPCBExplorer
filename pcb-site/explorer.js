@@ -21,8 +21,21 @@
   const visible = new Set(DEFAULT_VISIBLE);
   let showLabels = true;
 
-  // View: world centre + pan in screen px + zoom (screen px per mm).
-  let zoom = 3, panX = 0, panY = 0, cx = 0, cy = 0;
+  // View: world centre + pan in screen px + zoom (screen px per mm) + view rotation.
+  let zoom = 3, panX = 0, panY = 0, cx = 0, cy = 0, rot = 0;
+  const RAD = Math.PI / 180;
+
+  // Persisted view preferences: label toggle and per-board layer visibility.
+  const VIEW_KEY = "napcb-view";
+  function loadView() {
+    try { return JSON.parse(localStorage.getItem(VIEW_KEY)) || {}; } catch { return {}; }
+  }
+  function saveView(patch) {
+    try {
+      const cur = loadView();
+      localStorage.setItem(VIEW_KEY, JSON.stringify(Object.assign(cur, patch)));
+    } catch { /* file:// or private mode: best effort */ }
+  }
   let selectedNode = null, selectedPin = null;
 
   // Highlighted trace groups: each selected net gets its own contrasting
@@ -32,8 +45,11 @@
   const highlightGroups = [];
 
   function fit() {
-    const [minX, minY, w, h] = board.worldBox;
-    cx = minX + w / 2; cy = minY + h / 2;
+    const [minX, minY, w0, h0] = board.worldBox;
+    // A quarter-turn swaps which screen axis the long board dimension rides on.
+    let w = w0, h = h0;
+    if (rot === 90 || rot === 270) { w = h0; h = w0; }
+    cx = minX + w0 / 2; cy = minY + h0 / 2;
     panX = 0; panY = 0;
     const W = cv.clientWidth || 1200, H = cv.clientHeight || 700;
     zoom = Math.max(0.2, Math.min(W / Math.max(w, 1), H / Math.max(h, 1)) * 0.94);
@@ -46,10 +62,28 @@
     draw();
   }
 
-  const sx = (wx) => (wx - cx) * zoom + cv.clientWidth / 2 + panX;
-  const sy = (wy) => cv.clientHeight / 2 - (wy - cy) * zoom + panY;
-  const wx = (px) => (px - cv.clientWidth / 2 - panX) / zoom + cx;
-  const wy = (py) => cy - (py - cv.clientHeight / 2 - panY) / zoom;
+  // Base screen coords (no pan, no rotation); pan and rotation are applied as a
+  // canvas transform in draw(), so hit maths stays consistent with rendering.
+  const sx = (wx) => (wx - cx) * zoom + cv.clientWidth / 2;
+  const sy = (wy) => cv.clientHeight / 2 - (wy - cy) * zoom;
+
+  // Screen px -> base coords (undo pan, then undo rotation about the centre).
+  function baseAt(px, py) {
+    const W = cv.clientWidth, H = cv.clientHeight;
+    let qx = px - panX, qy = py - panY;
+    if (rot) {
+      const t = rot * RAD, dx = qx - W / 2, dy = qy - H / 2;
+      qx = W / 2 + dx * Math.cos(t) + dy * Math.sin(t);
+      qy = H / 2 - dx * Math.sin(t) + dy * Math.cos(t);
+    }
+    return [qx, qy];
+  }
+
+  // Screen px -> world mm (y up).
+  function worldAt(px, py) {
+    const [bx, by] = baseAt(px, py);
+    return [(bx - cv.clientWidth / 2) / zoom + cx, cy - (by - cv.clientHeight / 2) / zoom];
+  }
 
   function rgba(color, alpha) {
     return `rgba(${color[0]},${color[1]},${color[2]},${alpha})`;
@@ -61,6 +95,15 @@
     if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
     ctx.fillStyle = "#141414";
     ctx.fillRect(0, 0, W, H);
+
+    // Pan lives in screen space; rotation turns the view about the centre.
+    ctx.save();
+    ctx.translate(panX, panY);
+    if (rot) {
+      ctx.translate(W / 2, H / 2);
+      ctx.rotate(rot * RAD);
+      ctx.translate(-W / 2, -H / 2);
+    }
 
     for (const layer of board.layers) {
       if (!visible.has(layer.name)) continue;
@@ -136,10 +179,21 @@
       for (const part of board.parts) {
         const x = sx(part.x), y = sy(part.y);
         if (x < -40 || x > W + 40 || y < -20 || y > H + 20) continue;
-        ctx.strokeText(part.ref, x + 4, y - 4);
-        ctx.fillText(part.ref, x + 4, y - 4);
+        if (rot) {
+          // Keep labels upright: place at the rotated anchor, undo the turn.
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(-rot * RAD);
+          ctx.strokeText(part.ref, 4, -4);
+          ctx.fillText(part.ref, 4, -4);
+          ctx.restore();
+        } else {
+          ctx.strokeText(part.ref, x + 4, y - 4);
+          ctx.fillText(part.ref, x + 4, y - 4);
+        }
       }
     }
+    ctx.restore();
   }
 
   // Layer JSON stores px, y down; world is mm, y up.
@@ -157,6 +211,12 @@
       cb.checked = visible.has(layer.name);
       cb.addEventListener("change", () => {
         if (cb.checked) visible.add(layer.name); else visible.delete(layer.name);
+        if (board) {
+          const v = loadView();
+          v.layers = v.layers || {};
+          v.layers[board.id] = [...visible];
+          saveView(v);
+        }
         draw();
       });
       label.appendChild(cb);
@@ -173,6 +233,13 @@
     titleEl.textContent = "Amiga PCB Explorer — " + board.name;
     selectedNode = null; selectedPin = null;
     highlightGroups.length = 0; paletteIndex = 0;
+    // Restore this board's persisted layer visibility, if saved.
+    const sv = loadView();
+    const savedLayers = sv.layers && sv.layers[board.id];
+    if (Array.isArray(savedLayers) && savedLayers.length) {
+      visible.clear();
+      for (const n of savedLayers) visible.add(n);
+    }
     buildLayerPanel();
     aboutEl.textContent = `${board.name}. ${board.info} DPI ${board.dpi}. ` +
       `Alignment (${board.ox.toFixed(2)}, ${board.oy.toFixed(2)}) mm, ` +
@@ -221,21 +288,29 @@
   });
   cv.addEventListener("wheel", (e) => {
     e.preventDefault();
-    const px = e.clientX - cv.getBoundingClientRect().left;
-    const py = e.clientY - cv.getBoundingClientRect().top;
-    const beforeX = wx(px), beforeY = wy(py);
+    const rect = cv.getBoundingClientRect();
+    const px = e.clientX - rect.left, py = e.clientY - rect.top;
+    const [w0x, w0y] = worldAt(px, py);
     const factor = e.deltaY < 0 ? 1.15 : 1 / 1.15;
     zoom = Math.min(200, Math.max(0.2, zoom * factor));
-    // Keep the point under the cursor fixed.
-    panX += (beforeX - wx(px)) * zoom;
-    panY += (beforeY - wy(py)) * zoom;
+    // Keep the world point under the cursor fixed: screen = pan + centre + R(base - centre).
+    const W = cv.clientWidth, H = cv.clientHeight;
+    const nbx = (w0x - cx) * zoom + W / 2, nby = H / 2 - (w0y - cy) * zoom;
+    if (rot) {
+      const t = rot * RAD, dx = nbx - W / 2, dy = nby - H / 2;
+      panX = px - (W / 2 + dx * Math.cos(t) - dy * Math.sin(t));
+      panY = py - (H / 2 + dx * Math.sin(t) + dy * Math.cos(t));
+    } else {
+      panX = px - nbx;
+      panY = py - nby;
+    }
     draw();
   }, { passive: false });
 
   function handleClick(e) {
     const rect = cv.getBoundingClientRect();
     const px = e.clientX - rect.left, py = e.clientY - rect.top;
-    const x = wx(px), y = wy(py);
+    const [x, y] = worldAt(px, py);
     const pin = PCB.hitPin(board, x, y, Math.max(0.4, 6 / zoom));
     if (!pin) { selectedNode = null; selectedPin = null; draw(); setStatus(statusText()); return; }
     selectedPin = pin;
@@ -285,7 +360,19 @@
   document.getElementById("labelBtn").addEventListener("click", (e) => {
     showLabels = !showLabels;
     e.target.textContent = "Labels: " + (showLabels ? "on" : "off");
+    saveView({ labels: showLabels });
     draw();
+  });
+  document.getElementById("rotLBtn").addEventListener("click", () => {
+    rot = (rot + 270) % 360;
+    draw();
+    setStatus(`View rotated 90° left (${rot}°).` + (board ? " " + statusText() : ""));
+  });
+
+  document.getElementById("rotRBtn").addEventListener("click", () => {
+    rot = (rot + 90) % 360;
+    draw();
+    setStatus(`View rotated 90° right (${rot}°).` + (board ? " " + statusText() : ""));
   });
   boardPick.addEventListener("change", () => {
     location.hash = "#board=" + boardPick.value;
@@ -296,6 +383,11 @@
     if (board) draw();
   }
   window.addEventListener("resize", resizeObserver);
+
+  // Restore the persisted label toggle before the first draw.
+  const savedView = loadView();
+  if (typeof savedView.labels === "boolean") showLabels = savedView.labels;
+  document.getElementById("labelBtn").textContent = "Labels: " + (showLabels ? "on" : "off");
 
   (async () => {
     try {

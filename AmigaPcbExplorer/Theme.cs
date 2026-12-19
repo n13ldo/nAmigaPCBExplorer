@@ -15,13 +15,17 @@ public static class Theme
     // True once the first-run attribution popup has been seen on this PC.
     public static bool Seen;
 
+    // Persisted option checkboxes (labels / part boxes), restored on startup.
+    public static bool Labels = true;
+    public static bool Boxes;
+
     // Canvas-side colours, read by BoardCanvas on every render.
     public static Color CanvasBg = Color.FromRgb(0x14, 0x14, 0x14);
     public static Color LabelFg = Colors.White;
     public static Color LabelShadow = Colors.Black;
     public static Color BoxFg = Color.FromArgb(0xAA, 0xFF, 0xFF, 0xFF);
 
-    static readonly string SettingsPath = Path.Combine(
+    public static readonly string SettingsPath = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
         "AmigaPcbExplorer", "settings.json");
 
@@ -38,6 +42,12 @@ public static class Theme
                 if (doc.RootElement.TryGetProperty("seen", out var seen) &&
                     (seen.ValueKind == JsonValueKind.True || seen.ValueKind == JsonValueKind.False))
                     Seen = seen.GetBoolean();
+                if (doc.RootElement.TryGetProperty("labels", out var labels) &&
+                    (labels.ValueKind == JsonValueKind.True || labels.ValueKind == JsonValueKind.False))
+                    Labels = labels.GetBoolean();
+                if (doc.RootElement.TryGetProperty("boxes", out var boxes) &&
+                    (boxes.ValueKind == JsonValueKind.True || boxes.ValueKind == JsonValueKind.False))
+                    Boxes = boxes.GetBoolean();
             }
         }
         catch { /* missing or corrupt settings: keep the default */ }
@@ -106,12 +116,13 @@ public static class Theme
         Save();
     }
 
-    static void Save()
+    public static void Save()
     {
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(SettingsPath));
-            File.WriteAllText(SettingsPath, JsonSerializer.Serialize(new { dark = Dark, seen = Seen }));
+            File.WriteAllText(SettingsPath,
+                JsonSerializer.Serialize(new { dark = Dark, seen = Seen, labels = Labels, boxes = Boxes }));
         }
         catch { /* persistence is best effort */ }
     }
