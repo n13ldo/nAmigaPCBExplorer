@@ -69,10 +69,13 @@ public partial class App : Application
 
     static void RenderBoard(string dir, string boardId, string outPath, double focusMm, string net = null)
     {
+        var sw = System.Diagnostics.Stopwatch.StartNew();
         var boards = BoardLoader.LoadIndex(dir);
         var summary = boards.FirstOrDefault(b => b.Id.Equals(boardId, StringComparison.OrdinalIgnoreCase));
         if (summary == null) throw new System.IO.IOException("no board named " + boardId);
         var board = BoardLoader.Load(dir, summary);
+        sw.Stop();
+        var loadMs = sw.ElapsedMilliseconds;
 
         var canvas = new BoardCanvas
         {
@@ -101,10 +104,13 @@ public partial class App : Application
 
         var rtb = new RenderTargetBitmap(1400, 800, 96, 96, PixelFormats.Pbgra32);
         var dv = new DrawingVisual();
+        sw.Restart();
         using (var dc = dv.RenderOpen())
             canvas.RenderFrame(dc);
         rtb.Render(dv);
+        sw.Stop();
 
+        Console.WriteLine($"timing: load {loadMs} ms, first frame {sw.ElapsedMilliseconds} ms");
         var encoder = new PngBitmapEncoder();
         encoder.Frames.Add(BitmapFrame.Create(rtb));
         using (var fs = System.IO.File.Create(outPath))

@@ -9,7 +9,7 @@
     <AssemblyName>nAmigaPCBExplorer</AssemblyName>
     <RootNamespace>AmigaPcbExplorer</RootNamespace>
     <ApplicationIcon>Assets\appicon.ico</ApplicationIcon>
-    <Version>0.1.2</Version>
+    <Version>0.1.3</Version>
     <Company>n13ldo</Company>
     <Product>nAmigaPCBExplorer</Product>
     <Description>Native C# WPF reimplementation of the retired Amiga PCB Explorer (amigapcb.org). Offline board viewer for the amigapcb-data dataset. Board data CC BY-SA 4.0.</Description>

@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using System.Windows.Threading;
 
 namespace AmigaPcbExplorer;
 
@@ -80,6 +81,11 @@ public class BoardCanvas : FrameworkElement
     string _cacheLayers;
     double _cacheZoom, _cacheRot, _cachePanX, _cachePanY, _cacheW, _cacheH;
 
+    // Zoom steps blit a scaled copy of the cache; this timer rebuilds the
+    // raster once, shortly after the zoom settles, so it stays sharp.
+    DispatcherTimer _zoomSettle;
+    bool _settleRebuild;
+
     void ResetCaches()
     {
         _layerBrushes.Clear();
@@ -90,6 +96,7 @@ public class BoardCanvas : FrameworkElement
         _hlBoardKey = null;
         _hlLayersKey = null;
         _viewCache = null;
+        _settleRebuild = false;
     }
 
     static readonly Typeface LabelTypeface = new(
@@ -103,6 +110,13 @@ public class BoardCanvas : FrameworkElement
     {
         Focusable = true;
         ClipToBounds = true;
+        _zoomSettle = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(200) };
+        _zoomSettle.Tick += (_, _) =>
+        {
+            _zoomSettle.Stop();
+            _settleRebuild = true;
+            InvalidateVisual();
+        };
     }
 
     // ------------------------------------------------------------ navigation
@@ -129,6 +143,7 @@ public class BoardCanvas : FrameworkElement
         double rn = ((_rotationDeg % 360) + 360) % 360;
         if (Math.Abs(rn - 90) < 0.01 || Math.Abs(rn - 270) < 0.01) (bw, bh) = (bh, bw);
         _zoom = Math.Min(ActualWidth / bw, ActualHeight / bh) * 0.94;
+        _settleRebuild = true;
         InvalidateVisual();
     }
 
@@ -142,6 +157,7 @@ public class BoardCanvas : FrameworkElement
             ActualWidth / Math.Max(world.Width, 6),
             ActualHeight / Math.Max(world.Height, 6)) * 0.8;
         _zoom = Math.Clamp(_zoom, 2, 200);
+        _settleRebuild = true;
         InvalidateVisual();
     }
 
@@ -196,13 +212,15 @@ public class BoardCanvas : FrameworkElement
     void EnsureViewCache(Board b)
     {
         string layersKey = string.Join(",", VisibleLayers);
-        if (_viewCache != null
+        // Zoom changes blit a scaled copy of the cache; the raster is only
+        // rebuilt when the view state changes or the zoom settles.
+        if (_viewCache != null && !_settleRebuild
             && ReferenceEquals(_cacheBoard, b)
-            && _cacheZoom == _zoom
             && _cacheRot == _rotationDeg
             && _cacheW == ActualWidth && _cacheH == ActualHeight
             && _cacheLayers == layersKey)
             return;
+        _settleRebuild = false;
 
         _cacheBoard = b;
         _cacheZoom = _zoom;
@@ -303,17 +321,20 @@ public class BoardCanvas : FrameworkElement
 
         EnsureViewCache(b);
 
-        // Panning only shifts the cached raster; the rotation is applied first
-        // because pan sits inside the rotation transform in WorldMatrix.
-        double dx = _panX - _cachePanX, dy = _panY - _cachePanY;
-        if (_rotationDeg != 0)
-        {
-            double t = _rotationDeg * Math.PI / 180;
-            (dx, dy) = (dx * Math.Cos(t) - dy * Math.Sin(t),
-                        dx * Math.Sin(t) + dy * Math.Cos(t));
-        }
-        dc.DrawImage(_viewCache,
-            new Rect(Math.Round(dx), Math.Round(dy), _viewCache.Width, _viewCache.Height));
+        // Blit the cached raster: pan shifts it, and when the zoom changed
+        // since it was built the bitmap is scaled about the canvas centre.
+        // (Pan sits inside the rotation transform, so the pan delta is
+        // rotated before it is applied.)
+        double s = _cacheZoom > 0 ? _zoom / _cacheZoom : 1.0;
+        double ox = _panX - s * _cachePanX;
+        double oy = _panY - s * _cachePanY;
+        double t = _rotationDeg * Math.PI / 180;
+        double rx = ox * Math.Cos(t) - oy * Math.Sin(t);
+        double ry = ox * Math.Sin(t) + oy * Math.Cos(t);
+        double hw = ActualWidth / 2, hh = ActualHeight / 2;
+        dc.DrawImage(_viewCache, new Rect(
+            hw * (1 - s) + rx, hh * (1 - s) + ry,
+            _viewCache.Width * s, _viewCache.Height * s));
 
         dc.PushTransform(new MatrixTransform(WorldMatrix()));
 
@@ -437,6 +458,8 @@ public class BoardCanvas : FrameworkElement
         _panX += (after.X - before.X) * _zoom;
         _panY += (after.Y - before.Y) * _zoom;
 
+        _zoomSettle.Stop();
+        _zoomSettle.Start();
         InvalidateVisual();
         e.Handled = true;
     }
